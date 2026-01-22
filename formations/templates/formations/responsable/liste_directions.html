@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Directions</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .navbar { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 1.5rem; }
+        .btn-logout { background: rgba(255, 255, 255, 0.2); color: white; padding: 0.6rem 1.5rem; border: 2px solid white; border-radius: 8px; text-decoration: none; font-weight: 600; }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .btn-back { background: #6b7280; color: white; padding: 0.8rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block; margin-bottom: 2rem; }
+        .card { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); }
+        .card h2 { color: #1f2937; margin-bottom: 1.5rem; font-size: 1.5rem; }
+        .directions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; }
+        .direction-card { background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%); padding: 1.5rem; border-radius: 10px; border: 2px solid #e5e7eb; transition: all 0.3s ease; }
+        .direction-card:hover { border-color: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); transform: translateY(-2px); }
+        .direction-card h3 { color: #1f2937; margin-bottom: 0.8rem; font-size: 1.3rem; display: flex; align-items: center; gap: 0.5rem; }
+        .direction-card p { color: #6b7280; margin-bottom: 1rem; line-height: 1.5; }
+        .direction-info { background: white; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+        .info-item { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #f3f4f6; }
+        .info-item:last-child { border-bottom: none; }
+        .info-label { color: #6b7280; font-size: 0.9rem; }
+        .info-value { color: #1f2937; font-weight: 600; }
+        .status-badge { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+        .status-active { background: #d1fae5; color: #065f46; }
+        .status-inactive { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>🏢 Gestion des Directions</h1>
+        <div>
+            <span style="margin-right: 1rem;">{{ user.get_full_name|default:user.username }}</span>
+            <a href="{% url 'logout' %}" class="btn-logout">Déconnexion</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <a href="{% url 'responsable_dashboard' %}" class="btn-back">← Retour au tableau de bord</a>
+
+        <div class="card">
+            <h2>Liste des Directions ({{ directions.count }})</h2>
+
+            {% if directions %}
+                <div class="directions-grid">
+                    {% for direction in directions %}
+                        <div class="direction-card">
+                            <h3>🏢 {{ direction.nom }}</h3>
+                            <p>{{ direction.description|default:"Aucune description" }}</p>
+
+                            <div class="direction-info">
+                                <div class="info-item">
+                                    <span class="info-label">👤 Directeur</span>
+                                    <span class="info-value">
+                                        {% if direction.directeur %}
+                                            {{ direction.directeur.get_full_name|default:direction.directeur.username }}
+                                        {% else %}
+                                            <span style="color: #ef4444;">Non assigné</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <div class="info-item">
+                                    <span class="info-label">👥 Employés</span>
+                                    <span class="info-value">{{ direction.employes.count }}</span>
+                                </div>
+
+                                <div class="info-item">
+                                    <span class="info-label">📋 Demandes</span>
+                                    <span class="info-value">{{ direction.demandes.count }}</span>
+                                </div>
+
+                                <div class="info-item">
+                                    <span class="info-label">📅 Date création</span>
+                                    <span class="info-value">{{ direction.date_creation|date:"d/m/Y" }}</span>
+                                </div>
+
+                                <div class="info-item">
+                                    <span class="info-label">Statut</span>
+                                    <span class="status-badge {% if direction.directeur %}status-active{% else %}status-inactive{% endif %}">
+                                        {% if direction.directeur %}✓ Active{% else %}⚠ Inactive{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 3rem; color: #6b7280;">
+                    <p>Aucune direction enregistrée.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

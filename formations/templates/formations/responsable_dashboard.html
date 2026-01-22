@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Responsable - Gestion des Formations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.5rem;
+        }
+
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border: 2px solid white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-logout:hover {
+            background: white;
+            color: #10b981;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .welcome-card h2 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-card p {
+            color: #6b7280;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            color: #1f2937;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-info p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #1f2937;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            font-size: 1.8rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
+            transition: transform 0.2s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .recent-requests {
+            margin-top: 1rem;
+        }
+
+        .request-item {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid #10b981;
+        }
+
+        .request-item strong {
+            color: #1f2937;
+        }
+
+        .request-item small {
+            color: #6b7280;
+            display: block;
+            margin-top: 0.3rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .status-envoyee {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-en-cours {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-validee {
+            background: #d1fae5;
+            color: #065f46;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barre de navigation -->
+    <nav class="navbar">
+        <h1>🎓 Gestion des Formations - Administration</h1>
+        <div class="user-info">
+            <span>⚙️ {{ user.get_full_name|default:user.username }}</span>
+            <a href="{% url 'logout' %}" class="btn-logout">Déconnexion</a>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <div class="container">
+        <!-- Carte de bienvenue -->
+        <div class="welcome-card">
+            <h2>Bienvenue, {{ user.get_full_name|default:user.username }} !</h2>
+            <p>Vous êtes connecté en tant que Responsable de formation (Administrateur)</p>
+            <span class="role-badge">⚙️ Responsable de Formation</span>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🏢</div>
+                <div class="stat-info">
+                    <h3>{{ total_directions }}</h3>
+                    <p>Directions</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📚</div>
+                <div class="stat-info">
+                    <h3>{{ total_formations }}</h3>
+                    <p>Formations</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <h3>{{ total_employes }}</h3>
+                    <p>Employés</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-info">
+                    <h3>{{ total_demandes }}</h3>
+                    <p>Demandes reçues</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grille des fonctionnalités -->
+        <div class="dashboard-grid">
+            <!-- Gestion des demandes -->
+            <div class="card">
+                <h3><span class="card-icon">📋</span> Demandes de Formation</h3>
+                <p>Consultez et traitez les demandes des directeurs.</p>
+                <div class="recent-requests">
+                    <strong>Demandes récentes :</strong>
+                    {% if demandes_recentes %}
+                        {% for demande in demandes_recentes %}
+                            <div class="request-item">
+                                <strong>{{ demande.direction.nom }}</strong>
+                                <span class="status-badge status-{{ demande.statut }}">{{ demande.get_statut_display }}</span>
+                                <small>{{ demande.date_soumission|date:"d/m/Y à H:i" }}</small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="margin-top: 1rem; color: #6b7280;">Aucune demande pour le moment</p>
+                    {% endif %}
+                </div>
+                <a href="{% url 'liste_demandes' %}" class="btn-primary">Voir toutes les demandes</a>
+            </div>
+
+            <!-- Gestion des formations -->
+            <div class="card">
+                <h3><span class="card-icon">📚</span> Gestion des Formations</h3>
+                <p>Ajoutez, modifiez ou supprimez des formations.</p>
+                <ul style="margin-top: 1rem; color: #6b7280; line-height: 1.8;">
+                    <li>✓ Créer de nouvelles formations</li>
+                    <li>✓ Définir les budgets</li>
+                    <li>✓ Gérer les participants</li>
+                </ul>
+                <a href="{% url 'liste_formations' %}" class="btn-primary">Gérer les formations</a>
+            </div>
+
+            <!-- Gestion des employés -->
+            <div class="card">
+                <h3><span class="card-icon">👥</span> Gestion des Employés</h3>
+                <p>Gérez les employés de toutes les directions.</p>
+                <ul style="margin-top: 1rem; color: #6b7280; line-height: 1.8;">
+                    <li>✓ Ajouter des employés</li>
+                    <li>✓ Modifier les informations</li>
+                    <li>✓ Assigner aux directions</li>
+                </ul>
+                <a href="{% url 'liste_employes' %}" class="btn-primary">Gérer les employés</a>
+            </div>
+
+            <!-- Gestion des directions -->
+            <div class="card">
+                <h3><span class="card-icon">🏢</span> Gestion des Directions</h3>
+                <p>Administrez les différentes directions de l'entreprise.</p>
+                <ul style="margin-top: 1rem; color: #6b7280; line-height: 1.8;">
+                    <li>✓ Créer des directions</li>
+                    <li>✓ Assigner des directeurs</li>
+                    <li>✓ Voir les statistiques</li>
+                </ul>
+                <a href="{% url 'liste_directions' %}" class="btn-primary">Gérer les directions</a>
+            </div>
+
+            <!-- Rapports et exports -->
+            <div class="card">
+                <h3><span class="card-icon">📊</span> Rapports et Exports</h3>
+                <p>Générez des rapports et exportez en PDF.</p>
+                <ul style="margin-top: 1rem; color: #6b7280; line-height: 1.8;">
+                    <li>✓ Résultats finaux</li>
+                    <li>✓ Export PDF</li>
+                    <li>✓ Historique</li>
+                </ul>
+                <a href="{% url 'rapports_dashboard' %}" class="btn-primary">Voir les rapports</a>
+            </div>
+
+            <!-- Utilisateurs -->
+            <div class="card">
+                <h3><span class="card-icon">👤</span> Gestion des Utilisateurs</h3>
+                <p>Gérez les comptes des directeurs et responsables.</p>
+                <ul style="margin-top: 1rem; color: #6b7280; line-height: 1.8;">
+                    <li>✓ Créer des comptes</li>
+                    <li>✓ Modifier les rôles</li>
+                    <li>✓ Réinitialiser mots de passe</li>
+                </ul>
+                <a href="{% url 'liste_utilisateurs' %}" class="btn-primary">Gérer les utilisateurs</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

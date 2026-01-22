@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmer la suppression</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .navbar { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; padding: 1rem 2rem; }
+        .navbar h1 { font-size: 1.5rem; }
+        .container { max-width: 600px; margin: 3rem auto; padding: 0 2rem; }
+        .card { background: white; padding: 2.5rem; border-radius: 15px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); text-align: center; }
+        .warning-icon { font-size: 4rem; margin-bottom: 1rem; }
+        .card h2 { color: #1f2937; margin-bottom: 1rem; }
+        .formation-info { background: #fef3c7; padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0; border-left: 4px solid #f59e0b; text-align: left; }
+        .formation-info p { color: #78350f; margin: 0.5rem 0; }
+        .warning { background: #fee2e2; padding: 1rem; border-radius: 8px; color: #991b1b; margin: 1.5rem 0; }
+        .form-actions { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; }
+        .btn-danger { background: #ef4444; color: white; padding: 0.9rem 2rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-secondary { background: #6b7280; color: white; padding: 0.9rem 2rem; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>🗑️ Confirmer la suppression</h1>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <div class="warning-icon">⚠️</div>
+            <h2>Confirmer la suppression de la formation ?</h2>
+            
+            <div class="formation-info">
+                <p><strong>Formation :</strong> {{ formation.titre }}</p>
+                <p><strong>Durée :</strong> {{ formation.duree }} heures</p>
+                <p><strong>Coût par personne :</strong> {{ formation.cout_par_personne }} DT</p>
+                <p><strong>Organisme :</strong> {{ formation.organisme|default:"Non spécifié" }}</p>
+            </div>
+
+            <div class="warning">
+                <strong>⚠️ Attention !</strong> Cette action est irréversible. La formation sera définitivement supprimée.
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn-danger">🗑️ Oui, supprimer</button>
+                    <a href="{% url 'liste_formations' %}" class="btn-secondary">❌ Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

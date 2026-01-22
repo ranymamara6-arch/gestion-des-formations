@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ma Demande de Formation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.5rem;
+        }
+
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border: 2px solid white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-logout:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .success-banner {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .success-banner h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .success-banner p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card h3 {
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-item {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-item label {
+            display: block;
+            color: #6b7280;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+        }
+
+        .info-item .value {
+            color: #1f2937;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-envoyee {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-en-cours {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-validee {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-rejetee {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .formation-item {
+            background: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border: 2px solid #e5e7eb;
+        }
+
+        .formation-item h4 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .formation-item p {
+            color: #6b7280;
+            margin-bottom: 0.8rem;
+            line-height: 1.6;
+        }
+
+        .formation-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .formation-detail {
+            color: #374151;
+            font-size: 0.9rem;
+        }
+
+        .formation-detail strong {
+            color: #1f2937;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .employes-list {
+            margin-top: 1rem;
+        }
+
+        .employes-list h5 {
+            color: #374151;
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+        }
+
+        .employe-tag {
+            display: inline-block;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            margin: 0.3rem;
+            border: 2px solid #e5e7eb;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #f59e0b;
+            margin-bottom: 2rem;
+        }
+
+        .warning-box strong {
+            color: #92400e;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .warning-box p {
+            color: #78350f;
+            line-height: 1.6;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.9rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barre de navigation -->
+    <nav class="navbar">
+        <h1>📋 Ma Demande de Formation</h1>
+        <div class="user-info">
+            <span>👤 {{ user.get_full_name|default:user.username }}</span>
+            <a href="{% url 'logout' %}" class="btn-logout">Déconnexion</a>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <div class="container">
+        <!-- Bannière de succès -->
+        <div class="success-banner">
+            <h2>✅ Demande Soumise avec Succès !</h2>
+            <p>Votre demande de formation a été enregistrée et sera traitée par le responsable de formation.</p>
+        </div>
+
+        <!-- Avertissement -->
+        <div class="warning-box">
+            <strong>⚠️ Important :</strong>
+            <p>Votre demande a été soumise et ne peut plus être modifiée. Le responsable de formation va examiner votre demande et vous informera de la décision finale.</p>
+        </div>
+
+        <!-- Informations générales -->
+        <div class="card">
+            <h3>📄 Informations Générales</h3>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Direction</label>
+                    <div class="value">{{ demande.direction.nom }}</div>
+                </div>
+
+                <div class="info-item">
+                    <label>Directeur</label>
+                    <div class="value">{{ demande.directeur.get_full_name|default:demande.directeur.username }}</div>
+                </div>
+
+                <div class="info-item">
+                    <label>Date de soumission</label>
+                    <div class="value">{{ demande.date_soumission|date:"d/m/Y à H:i" }}</div>
+                </div>
+
+                <div class="info-item">
+                    <label>Statut</label>
+                    <div class="value">
+                        <span class="status-badge status-{{ demande.statut }}">
+                            {{ demande.get_statut_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            {% if demande.informations_complementaires %}
+                <div class="info-item" style="grid-column: 1/-1;">
+                    <label>Informations complémentaires</label>
+                    <div class="value">{{ demande.informations_complementaires }}</div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Formations demandées -->
+        <div class="card">
+            <h3>📚 Formations Demandées ({{ formations_demandees.count }})</h3>
+
+            {% for fd in formations_demandees %}
+                <div class="formation-item">
+                    <h4>{{ forloop.counter }}. {{ fd.formation.titre }}</h4>
+                    <p>{{ fd.formation.description }}</p>
+
+                    <div class="formation-details">
+                        <div class="formation-detail">
+                            <strong>⏱️ Durée</strong>
+                            {{ fd.formation.duree }} heures
+                        </div>
+                        <div class="formation-detail">
+                            <strong>💰 Coût/personne</strong>
+                            {{ fd.formation.cout_par_personne }} DT
+                        </div>
+                        <div class="formation-detail">
+                            <strong>🏢 Organisme</strong>
+                            {{ fd.formation.organisme|default:"Non spécifié" }}
+                        </div>
+                        <div class="formation-detail">
+                            <strong>👥 Participants</strong>
+                            {{ fd.formation.nb_participants_min }} - {{ fd.formation.nb_participants_max }}
+                        </div>
+                    </div>
+
+                    <div class="employes-list">
+                        <h5>👥 Employés sélectionnés ({{ fd.employes.count }}) :</h5>
+                        {% for employe in fd.employes.all %}
+                            <span class="employe-tag">
+                                {{ employe.prenom }} {{ employe.nom }} - {{ employe.poste }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+            <a href="{% url 'directeur_dashboard' %}" class="btn-primary">
+                ← Retour au tableau de bord
+            </a>
+            {% if user.is_staff or user.is_superuser %}
+                <a href="{% url 'exporter_demande_pdf' demande.id %}" class="btn-primary" target="_blank" style="background: #ef4444;">
+                    📄 Télécharger en PDF
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

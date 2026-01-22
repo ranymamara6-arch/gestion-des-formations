@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statut de ma Demande</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 1.5rem; }
+        .btn-logout { background: rgba(255, 255, 255, 0.2); color: white; padding: 0.6rem 1.5rem; border: 2px solid white; border-radius: 8px; text-decoration: none; font-weight: 600; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        .btn-back { background: #6b7280; color: white; padding: 0.8rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block; margin-bottom: 2rem; }
+        
+        .status-timeline { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); margin-bottom: 2rem; }
+        .timeline-item { display: flex; gap: 1.5rem; padding: 1.5rem 0; border-left: 3px solid #e5e7eb; margin-left: 1rem; padding-left: 2rem; position: relative; }
+        .timeline-item.active { border-left-color: #10b981; }
+        .timeline-item.active .timeline-icon { background: #10b981; color: white; }
+        .timeline-item::before { content: ''; position: absolute; left: -0.65rem; top: 2rem; width: 1rem; height: 1rem; border-radius: 50%; background: #e5e7eb; }
+        .timeline-item.active::before { background: #10b981; }
+        .timeline-icon { width: 3rem; height: 3rem; border-radius: 50%; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+        .timeline-content h3 { color: #1f2937; margin-bottom: 0.5rem; }
+        .timeline-content p { color: #6b7280; font-size: 0.9rem; }
+        .timeline-date { color: #10b981; font-weight: 600; font-size: 0.85rem; margin-top: 0.3rem; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); }
+        .stat-card h3 { color: #6b7280; font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase; }
+        .stat-card .value { color: #1f2937; font-size: 2rem; font-weight: 700; }
+        .stat-card .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        
+        .card { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); }
+        .card h2 { color: #1f2937; margin-bottom: 1.5rem; }
+        .formation-item { background: #f9fafb; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem; border-left: 4px solid #667eea; }
+        .formation-item h4 { color: #1f2937; margin-bottom: 0.5rem; }
+        .employe-tag { display: inline-block; background: white; padding: 0.3rem 0.8rem; border-radius: 15px; margin: 0.2rem; font-size: 0.85rem; border: 1px solid #e5e7eb; }
+        
+        .alert { padding: 1rem 1.5rem; border-radius: 8px; margin-bottom: 2rem; }
+        .alert-info { background: #eff6ff; color: #1e40af; border-left: 4px solid #3b82f6; }
+        .alert-success { background: #d1fae5; color: #065f46; border-left: 4px solid #10b981; }
+        .alert-warning { background: #fef3c7; color: #92400e; border-left: 4px solid #f59e0b; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>📊 Statut de ma Demande</h1>
+        <div>
+            <span style="margin-right: 1rem;">{{ user.get_full_name|default:user.username }}</span>
+            <a href="{% url 'logout' %}" class="btn-logout">Déconnexion</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <a href="{% url 'directeur_dashboard' %}" class="btn-back">← Retour au tableau de bord</a>
+
+        <!-- Alerte selon le statut -->
+        {% if demande.statut == 'envoyee' %}
+            <div class="alert alert-info">
+                <strong>📩 Demande envoyée</strong> - Votre demande a été reçue et est en attente de traitement par le responsable de formation.
+            </div>
+        {% elif demande.statut == 'en_cours' %}
+            <div class="alert alert-warning">
+                <strong>⏳ En cours de traitement</strong> - Le responsable de formation examine actuellement votre demande.
+            </div>
+        {% elif demande.statut == 'validee' %}
+            <div class="alert alert-success">
+                <strong>✅ Demande validée</strong> - Félicitations ! Votre demande de formation a été approuvée.
+            </div>
+        {% endif %}
+
+        <!-- Statistiques -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon">📚</div>
+                <h3>Formations</h3>
+                <div class="value">{{ formations_demandees.count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">👥</div>
+                <h3>Employés</h3>
+                <div class="value">{{ total_employes }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">📅</div>
+                <h3>Soumise le</h3>
+                <div class="value" style="font-size: 1.2rem;">{{ demande.date_soumission|date:"d/m/Y" }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">
+                    {% if demande.statut == 'envoyee' %}📩
+                    {% elif demande.statut == 'en_cours' %}⏳
+                    {% elif demande.statut == 'validee' %}✅
+                    {% else %}❌
+                    {% endif %}
+                </div>
+                <h3>Statut</h3>
+                <div class="value" style="font-size: 1.2rem;">{{ demande.get_statut_display }}</div>
+            </div>
+        </div>
+
+        <!-- Timeline du statut -->
+        <div class="status-timeline">
+            <h2 style="margin-bottom: 2rem;">Suivi de la demande</h2>
+
+            <div class="timeline-item active">
+                <div class="timeline-icon">📝</div>
+                <div class="timeline-content">
+                    <h3>Demande créée</h3>
+                    <p>Votre demande de formation a été créée avec succès.</p>
+                    <div class="timeline-date">{{ demande.date_creation|date:"d/m/Y à H:i" }}</div>
+                </div>
+            </div>
+
+            <div class="timeline-item active">
+                <div class="timeline-icon">📩</div>
+                <div class="timeline-content">
+                    <h3>Demande soumise</h3>
+                    <p>Votre demande a été envoyée au responsable de formation.</p>
+                    <div class="timeline-date">{{ demande.date_soumission|date:"d/m/Y à H:i" }}</div>
+                </div>
+            </div>
+
+            <div class="timeline-item {% if demande.statut == 'en_cours' or demande.statut == 'validee' or demande.statut == 'rejetee' %}active{% endif %}">
+                <div class="timeline-icon">⏳</div>
+                <div class="timeline-content">
+                    <h3>En cours de traitement</h3>
+                    <p>Le responsable examine votre demande et les formations proposées.</p>
+                    {% if demande.date_traitement %}
+                        <div class="timeline-date">{{ demande.date_traitement|date:"d/m/Y à H:i" }}</div>
+                    {% else %}
+                        <p style="color: #6b7280; font-style: italic; margin-top: 0.5rem;">En attente...</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="timeline-item {% if demande.statut == 'validee' %}active{% endif %}">
+                <div class="timeline-icon">✅</div>
+                <div class="timeline-content">
+                    <h3>Demande validée</h3>
+                    <p>Votre demande a été approuvée. Les formations seront organisées prochainement.</p>
+                    {% if demande.statut == 'validee' %}
+                        <div class="timeline-date">Date de validation à venir</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Détails des formations -->
+        <div class="card">
+            <h2>Formations demandées</h2>
+            {% for fd in formations_demandees %}
+                <div class="formation-item">
+                    <h4>{{ forloop.counter }}. {{ fd.formation.titre }}</h4>
+                    <p style="color: #6b7280; margin-bottom: 0.8rem;">{{ fd.formation.description }}</p>
+                    <p style="color: #374151; font-size: 0.9rem;">
+                        <strong>Durée :</strong> {{ fd.formation.duree }}h | 
+                        <strong>Coût :</strong> {{ fd.formation.cout_par_personne }} DT/personne
+                    </p>
+                    <div style="margin-top: 1rem;">
+                        <strong style="color: #374151;">Employés inscrits ({{ fd.employes.count }}) :</strong><br>
+                        {% for employe in fd.employes.all %}
+                            <span class="employe-tag">{{ employe.prenom }} {{ employe.nom }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

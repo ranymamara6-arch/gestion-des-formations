@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Directeur - Gestion des Formations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.5rem;
+        }
+
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border: 2px solid white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-logout:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .welcome-card h2 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-card p {
+            color: #6b7280;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #1f2937;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
+            transition: transform 0.2s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .info-box {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barre de navigation -->
+    <nav class="navbar">
+        <h1>🎓 Gestion des Formations</h1>
+        <div class="user-info">
+            <span>👤 {{ user.get_full_name|default:user.username }}</span>
+            <a href="{% url 'logout' %}" class="btn-logout">Déconnexion</a>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <div class="container">
+        <!-- Carte de bienvenue -->
+        <div class="welcome-card">
+            <h2>Bienvenue, {{ user.get_full_name|default:user.username }} !</h2>
+            <p>Vous êtes connecté en tant que Directeur de direction</p>
+            <span class="role-badge">👔 Directeur</span>
+            {% if direction %}
+                <div class="info-box">
+                    <strong>Votre direction :</strong> {{ direction.nom }}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Grille des fonctionnalités -->
+        <div class="dashboard-grid">
+            <!-- Nouvelle demande -->
+            <div class="card">
+                <h3><span class="card-icon">📝</span> Nouvelle Demande</h3>
+                {% if demande and demande.est_soumise %}
+                    <p>Vous avez déjà soumis une demande de formation.</p>
+                    <div class="info-box">
+                        <strong>Statut :</strong> {{ demande.get_statut_display }}<br>
+                        <strong>Date :</strong> {{ demande.date_soumission|date:"d/m/Y à H:i" }}
+                    </div>
+                    <a href="{% url 'voir_demande' demande.id %}" class="btn-primary">Voir ma demande</a>
+                {% else %}
+                    <p>Créez une nouvelle demande de formation pour vos employés.</p>
+                    <div class="info-box">
+                        <strong>Rappel :</strong> Vous pouvez sélectionner jusqu'à 3 formations et entre 2 et 10 employés.
+                    </div>
+                    <a href="{% url 'creer_demande' %}" class="btn-primary">📝 Créer une demande</a>
+                {% endif %}
+            </div>
+
+            <!-- Mes demandes -->
+            <div class="card">
+                <h3><span class="card-icon">📋</span> Mes Demandes</h3>
+                {% if demande %}
+                    <p>Consultez l'historique de vos demandes de formation.</p>
+                    <div class="info-box">
+                        <strong>Total :</strong> 1 demande soumise<br>
+                        <strong>Dernière :</strong> {{ demande.date_soumission|date:"d/m/Y" }}
+                    </div>
+                    <a href="{% url 'mes_demandes' %}" class="btn-primary">📋 Voir l'historique</a>
+                {% else %}
+                    <p>Vous n'avez pas encore créé de demande.</p>
+                    <div class="info-box">
+                        <strong>Note :</strong> Une fois créée, vous pourrez consulter votre demande ici.
+                    </div>
+                    <a href="{% url 'creer_demande' %}" class="btn-primary">📝 Créer ma première demande</a>
+                {% endif %}
+            </div>
+
+            <!-- Statut des demandes -->
+            <div class="card">
+                <h3><span class="card-icon">📊</span> Statut</h3>
+                {% if demande %}
+                    <p>Suivez l'état de traitement de votre demande en temps réel.</p>
+                    <div class="info-box">
+                        <strong>Statut actuel :</strong><br>
+                        <span style="font-size: 1.2em; color: #10b981;">{{ demande.get_statut_display }}</span>
+                    </div>
+                    <a href="{% url 'statut_demande' %}" class="btn-primary">📊 Voir le statut détaillé</a>
+                {% else %}
+                    <p>Aucune demande en cours.</p>
+                    <div class="info-box">
+                        <strong>Info :</strong> Créez d'abord une demande pour suivre son statut.
+                    </div>
+                    <a href="{% url 'creer_demande' %}" class="btn-primary">📝 Créer une demande</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
